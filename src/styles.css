@@ -21,36 +21,6 @@
   font: 400 clamp(16px, 2.4vw, 19px)/1.5 'Cormorant Garamond', Georgia, serif;
 }
 
-.moments-carousel .carousel-shell {
-  display: grid;
-  width: min(100%, 790px);
-  min-height: 280px;
-  max-height: min(76svh, 820px);
-  aspect-ratio: auto;
-  margin-top: 25px;
-  border: 1px solid rgba(221, 166, 181, .32);
-  border-radius: 19px;
-  background: #fbeff1;
-  box-shadow: 0 9px 24px rgba(118, 86, 95, .09);
-}
-
-.moments-carousel .carousel-featured {
-  display: grid;
-  min-width: 0;
-  min-height: 280px;
-  place-items: center;
-  cursor: zoom-in;
-  touch-action: pan-y;
-}
-
-.moments-carousel .carousel-featured-image {
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: min(76svh, 820px);
-  object-fit: contain;
-}
-
 .carousel-caption {
   display: flex;
   align-items: center;
@@ -74,19 +44,6 @@
   padding-inline: 0;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x proximity;
-}
-
-.moments-carousel .carousel-thumbnail {
-  scroll-snap-align: start;
-  border-width: 1px;
-  border-color: rgba(221, 166, 181, .28);
-  border-radius: 11px;
-  opacity: .82;
-}
-
-.moments-carousel .carousel-thumbnail.is-active {
-  border-color: #bd7c93;
-  box-shadow: 0 0 0 1px rgba(189, 124, 147, .2);
 }
 
 .gallery-lightbox {
@@ -346,18 +303,6 @@
 }
 
 @media (max-width: 720px) {
-  .moments-carousel .carousel-shell,
-  .moments-carousel .carousel-featured {
-    height: clamp(340px, 110vw, 500px);
-    min-height: 0;
-    max-height: none;
-  }
-
-  .moments-carousel .carousel-featured-image {
-    max-width: 100%;
-    max-height: 100%;
-  }
-
   .carousel-caption {
     display: grid;
     justify-items: center;
@@ -367,12 +312,6 @@
 
   .moments-carousel .carousel-thumbnails {
     gap: 8px;
-  }
-
-  .moments-carousel .carousel-thumbnail {
-    flex-basis: calc((100% - 24px) / 4);
-    width: calc((100% - 24px) / 4);
-    height: 76px;
   }
 
   .gallery-lightbox {
@@ -540,12 +479,12 @@ a:focus-visible {
 }
 
 .photo-cover {
-  --cover-image-x: 50%;
-  --cover-image-y: 50%;
+  --cover-image-crop-top: 16%;
+  --cover-image-crop-left: 16%;
   --cover-date-bottom: clamp(88px, 12svh, 138px);
   --cover-names-bottom: clamp(78px, 9vw, 110px);
-  --cover-shade-top: .21;
-  --cover-shade-bottom: .47;
+  --cover-shade-top: .32;
+  --cover-shade-bottom: .6;
   position: relative;
   isolation: isolate;
   min-height: 100svh;
@@ -553,7 +492,7 @@ a:focus-visible {
   display: flex;
   justify-content: center;
   color: #fff;
-  background: #756565 url('/photos/anh1.png') center / cover no-repeat;
+  background: #cfc3c2;
 }
 
 .photo-cover-image,
@@ -564,11 +503,24 @@ a:focus-visible {
 }
 
 .photo-cover-image {
+  inset: 0 auto auto 50%;
   z-index: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: var(--cover-image-x) var(--cover-image-y);
+  /* The 2:3 portrait still fills the cover after cropping its empty top. */
+  min-width: 80svh;
+  height: auto;
+  /* Limit the left crop on tall screens to keep the groom's arm in frame. */
+  transform: translate(
+    max(-50%, calc(-50vw - var(--cover-image-crop-left))),
+    calc(-1 * var(--cover-image-crop-top))
+  );
+}
+
+@media (min-aspect-ratio: 4/3) {
+  .photo-cover {
+    --cover-image-crop-top: 19%;
+  }
 }
 
 .photo-cover-shade {
@@ -677,7 +629,7 @@ a:focus-visible {
 .photo-cover-heading {
   position: absolute;
   z-index: 3;
-  top: clamp(34px, 5vw, 62px);
+  top: clamp(64px, 5vw, 75px);
   left: clamp(32px, 5vw, 62px);
   right: clamp(32px, 5vw, 62px);
   display: flex;
@@ -1172,7 +1124,7 @@ p {
   width: 100%;
   aspect-ratio: .87;
   overflow: hidden;
-  background: #e7dcdf;
+  background: #fff9f8;
   box-shadow: 0 8px 22px rgba(105, 72, 82, .14);
 }
 
@@ -1180,7 +1132,8 @@ p {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center bottom;
 }
 
 .today-together-photo.bride-photo {
@@ -2647,37 +2600,6 @@ h2 {
   scrollbar-width: thin;
 }
 
-.carousel-thumbnail {
-  flex: 0 0 86px;
-  width: 86px;
-  height: 67px;
-  padding: 3px;
-  overflow: hidden;
-  background: #fff;
-  border: 2px solid transparent;
-  border-radius: 9px;
-  opacity: .72;
-  transition: opacity .2s ease, border-color .2s ease, transform .2s ease;
-}
-
-.carousel-thumbnail:hover,
-.carousel-thumbnail.is-active {
-  opacity: 1;
-  border-color: var(--rose-accent);
-}
-
-.carousel-thumbnail:hover {
-  transform: translateY(-2px);
-}
-
-.carousel-thumbnail img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  border-radius: 4px;
-}
-
 .memories {
   background: #fbf1f3;
 }
@@ -3014,10 +2936,10 @@ h2 {
   height: 100%;
 }
 
-.thanks-photo>img {
+.thanks-photo>img:not(.thanks-photo-floral) {
   z-index: -3;
   object-fit: cover;
-  object-position: center;
+  object-position: 25% center;
 }
 
 .thanks-photo-overlay {
@@ -3322,7 +3244,7 @@ h2,
 
 @media (max-width: 480px) {
   .photo-cover-heading {
-    top: 33px;
+    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
     left: 31px;
     right: 31px;
     font-size: 14px;
@@ -5163,7 +5085,7 @@ h2,
 .photo-cover-shade {
   background:
     linear-gradient(135deg, rgba(255, 249, 248, .15), rgba(243, 203, 214, .10) 48%, rgba(255, 249, 248, .08)),
-    linear-gradient(180deg, rgb(21 15 15 / var(--cover-shade-top)), transparent 28%, transparent 60%, rgba(119, 89, 96, .38) 83%, rgb(251 233 237 / var(--cover-shade-bottom)));
+    linear-gradient(180deg, rgb(21 15 15 / var(--cover-shade-top)), transparent 28%, transparent 58%, rgba(65, 44, 52, .38) 82%, rgb(52 34 43 / var(--cover-shade-bottom)));
 }
 
 .photo-cover-date {
@@ -5464,10 +5386,6 @@ h2,
   box-shadow: 0 7px 18px rgba(105, 72, 82, .11);
 }
 
-.today-together-photo img {
-  filter: saturate(.91) brightness(1.025) sepia(.035);
-}
-
 .today-together-grid {
   gap: clamp(24px, 4.5vw, 42px) clamp(20px, 4vw, 38px);
 }
@@ -5504,15 +5422,6 @@ h2,
 
 .carousel-thumbnails::-webkit-scrollbar {
   display: none;
-}
-
-.carousel-thumbnail {
-  background: #fbe9ed;
-}
-
-.carousel-thumbnail img {
-  object-fit: contain;
-  background: #fbe9ed;
 }
 
 .guestbook-load-error {
@@ -5660,11 +5569,6 @@ h2,
 .btn-outline {
   color: #76565f;
   border-color: #e8cfd8;
-}
-
-.carousel-thumbnail:hover,
-.carousel-thumbnail.is-active {
-  border-color: #a76c82;
 }
 
 @media (max-width: 480px) {
@@ -6061,10 +5965,9 @@ h2,
 /* These album rules stay last so legacy carousel sizing cannot override them. */
 .moments-carousel .carousel-shell {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   width: min(100%, 790px);
-  min-height: 280px;
-  max-height: min(76svh, 820px);
-  aspect-ratio: auto;
+  aspect-ratio: 2 / 3;
   margin-top: 25px;
   border: 1px solid rgba(221, 166, 181, .32);
   border-radius: 19px;
@@ -6073,31 +5976,20 @@ h2,
 }
 
 .moments-carousel .carousel-featured {
-  display: grid;
-  width: 100%;
-  height: auto;
   min-width: 0;
-  min-height: 280px;
-  place-items: center;
+  min-height: 0;
   cursor: zoom-in;
   touch-action: pan-y;
-}
-
-.moments-carousel .carousel-featured-image {
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: min(76svh, 820px);
-  object-fit: contain;
 }
 
 .moments-carousel .carousel-thumbnails {
   width: min(100%, 790px);
   gap: 11px;
-  margin-top: 13px;
-  padding: 0 0 4px;
+  margin-top: 7px;
+  padding: 6px 3px 4px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+  scroll-padding-inline: 3px;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
@@ -6107,13 +5999,29 @@ h2,
 }
 
 .moments-carousel .carousel-thumbnail {
-  flex: 0 0 86px;
-  width: 86px;
-  height: 72px;
+  flex: 0 0 auto;
+  height: 90px;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  overflow: hidden;
   scroll-snap-align: start;
-  border: 1px solid rgba(221, 166, 181, .28);
-  border-radius: 11px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   opacity: .82;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.moments-carousel .carousel-thumbnail:is(:hover, .is-active) {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.moments-carousel .carousel-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .guestbook > h2 {
@@ -6121,22 +6029,11 @@ h2,
 }
 
 @media (max-width: 720px) {
-  .moments-carousel .carousel-shell,
-  .moments-carousel .carousel-featured {
-    min-height: 250px;
-  }
-
-  .moments-carousel .carousel-featured-image {
-    max-height: 70svh;
-  }
-
   .moments-carousel .carousel-thumbnails {
     gap: 8px;
   }
 
   .moments-carousel .carousel-thumbnail {
-    flex-basis: calc((100% - 24px) / 4);
-    width: calc((100% - 24px) / 4);
     height: 76px;
   }
 

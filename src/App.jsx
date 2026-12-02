@@ -510,7 +510,7 @@ function MomentsCarousel() {
     <p className="moments-intro">Những khoảnh khắc đẹp trên hành trình yêu thương</p>
     <div className="carousel-shell">
       <button className="carousel-featured" type="button" onClick={openLightbox} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} aria-label="Mở ảnh toàn màn hình">
-        <img className="carousel-featured-image" src={photos[activeIndex]} alt={`Khoảnh khắc của ${wedding.groom} và ${wedding.bride} ${activeIndex + 1}`} />
+        <img className="carousel-featured-image" src={photos[activeIndex]} alt={`Khoảnh khắc của ${wedding.groom} và ${wedding.bride} ${activeIndex + 1}`} loading="lazy" />
       </button>
     </div>
     <div className="carousel-thumbnails" ref={thumbnailsRef} aria-label="Chọn ảnh" onPointerDown={pauseAutoplay} onScroll={preserveThumbnailPosition}>
@@ -522,7 +522,7 @@ function MomentsCarousel() {
         aria-label={`Xem ảnh ${index + 1}`}
         aria-current={index === activeIndex ? 'true' : undefined}
       >
-        <img src={photo} alt="" />
+        <img src={photo} alt="" loading="lazy" decoding="async" />
       </button>)}
     </div>
     <div className="carousel-scrollbar" aria-label="Cuộn danh sách ảnh">
@@ -560,7 +560,7 @@ function MomentsCarousel() {
             onClick={() => setActiveIndex(index)}
             aria-label={`Xem ảnh ${index + 1}`}
             aria-current={index === activeIndex ? 'true' : undefined}
-          ><img src={photo} alt="" /></button>)}
+          ><img src={photo} alt="" loading="lazy" decoding="async" /></button>)}
         </div>
       </figure>
       {photos.length > 1 && <button className="gallery-lightbox-nav is-next" type="button" aria-label="Ảnh tiếp theo" onClick={() => moveLightboxPhoto(1)}><ChevronRight size={28} /></button>}
@@ -613,8 +613,8 @@ function WeddingVenues() {
 function WeddingGift() {
   const [isOpen, setIsOpen] = useState(false);
   const qrCodes = [
-    { label: 'Chú rể Đức Huy', src: '/photos/maqr/maqrnhatrai.png', download: 'ma-qr-chu-re-duc-huy.png' },
-    { label: 'Cô dâu Bùi Yến', src: '/photos/maqr/maqrnhagai.png', download: 'ma-qr-co-dau-bui-yen.png' },
+    { label: 'Chú rể Đức Huy', src: '/photos/maqr/maqrnhatrai.jpg', download: 'ma-qr-chu-re-duc-huy.jpg' },
+    { label: 'Cô dâu Bùi Yến', src: '/photos/maqr/maqrnhagai.jpg', download: 'ma-qr-co-dau-bui-yen.jpg' },
   ];
 
   return <section className="wedding-gift section-block" aria-labelledby="wedding-gift-title">
@@ -1103,7 +1103,7 @@ export default function App() {
     {wedding.musicUrl && <audio ref={audioRef} autoPlay playsInline loop preload="auto" src={wedding.musicUrl} />}
     {/* <PetalFall /> */}
     <section className="photo-cover" aria-label="Ảnh bìa thiệp cưới">
-      <img className="photo-cover-image" src="/photos/anh1.png" alt={`Ảnh ${wedding.groom} và ${wedding.bride}`} />
+      <img className="photo-cover-image" src="/photos/anhbia.JPG" alt={`Ảnh ${wedding.groom} và ${wedding.bride}`} fetchPriority="high" />
       <div className="photo-cover-shade" aria-hidden="true" />
       <CoverSnowfall />
       <div className="photo-cover-frame" aria-hidden="true" />
@@ -1119,7 +1119,7 @@ export default function App() {
           <i className="cover-date-separator" aria-hidden="true">.</i>
           <span className="cover-date-year">{coverDate.year}</span>
         </div>
-        <small>LỄ THÀNH HÔN</small>
+        <small>LỄ THÀNH HÔN - LỄ VU QUY</small>
       </div>
       <div className="photo-cover-names">
         <span>{wedding.groom}</span>
@@ -1176,7 +1176,7 @@ export default function App() {
       </section>
 
       <section className="thanks-photo" aria-label="Lời cảm ơn">
-        <img src="/photos/khoanhkhac/anh4.jpg" alt={`Khoảnh khắc của ${wedding.groom} và ${wedding.bride}`} />
+        <img src="/photos/anhcamon.JPG" alt={`Khoảnh khắc của ${wedding.groom} và ${wedding.bride}`} loading="lazy" />
         <div className="thanks-photo-overlay" aria-hidden="true" />
         <div className="thanks-photo-wave thanks-photo-wave-top" aria-hidden="true" />
         <div className="thanks-photo-wave thanks-photo-wave-bottom" aria-hidden="true" />

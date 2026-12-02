@@ -6,18 +6,18 @@ export const wedding = {
   groom: 'Đức Huy',
   bride: 'Bùi Yến',
   // Thời gian chính thức (tiệc mời khách). Giữ định dạng ISO và múi giờ Việt Nam (+07:00).
-  dateISO: '2026-12-27T16:30:00+07:00',
+  dateISO: '2026-12-27T17:00:00+07:00',
   // Ngày mời tiệc cưới:
   partyDateLabel: 'Chủ Nhật · 27 tháng 12, 2026',
-  partyHourLabel: '16:30',
+  partyHourLabel: '17:00',
   // Ngày lễ thành hôn & đón dâu:
   ceremonyDateLabel: 'Thứ Hai · 28 tháng 12, 2026',
-  ceremonyHourLabel: '09:30',
+  ceremonyHourLabel: '11:00',
   // Ngày cưới hiển thị trên lịch lớn.
-  calendarDateISO: '2026-12-28T09:30:00+07:00',
+  calendarDateISO: '2026-12-28T11:00:00+07:00',
   // Nhãn hiển thị chung:
   dateLabel: 'Chủ Nhật · 27 tháng 12, 2026',
-  hourLabel: '16:30',
+  hourLabel: '17:00',
   // Địa điểm tổ chức: Tư gia nhà trai & Tư gia nhà gái
   groomHouse: {
     title: 'Tư gia nhà trai',
@@ -62,15 +62,21 @@ export const wedding = {
   photos: [],
   // Ảnh cho slideshow "Khoảnh khắc của chúng mình".
   momentPhotos: [
-    '/photos/khoanhkhac/anh9.jpg',
-    '/photos/khoanhkhac/anh1.jpg',
-    '/photos/khoanhkhac/anh4.jpg',
-    '/photos/khoanhkhac/anh8.jpg',
-    '/photos/khoanhkhac/anh3.jpg',
-    '/photos/khoanhkhac/anh2.jpg',
-    '/photos/khoanhkhac/anh5.jpg',
-    '/photos/khoanhkhac/anh6.jpg',
-    '/photos/khoanhkhac/anh7.jpg',
+    '/photos/khoanhkhacmoi/kk1.JPG',
+    '/photos/khoanhkhacmoi/kk2.JPG',
+    '/photos/khoanhkhacmoi/kk3.JPG',
+    '/photos/khoanhkhacmoi/kk4.JPG',
+    '/photos/khoanhkhacmoi/kk5.JPG',
+    '/photos/khoanhkhacmoi/kk6.JPG',
+    '/photos/khoanhkhacmoi/kk7.JPG',
+    '/photos/khoanhkhacmoi/kk8.JPG',
+    '/photos/khoanhkhacmoi/kk9.JPG',
+    '/photos/khoanhkhacmoi/kk10.JPG',
+    '/photos/khoanhkhacmoi/kk11.JPG',
+    '/photos/khoanhkhacmoi/kk12.JPG',
+    '/photos/khoanhkhacmoi/kk13.JPG',
+    '/photos/khoanhkhacmoi/kk14.JPG',
+    '/photos/khoanhkhacmoi/kk15.JPG',
   ],
   // Hành trình tình yêu hiển thị trước phần lịch cưới.
   loveStory: [
@@ -112,8 +118,8 @@ export const wedding = {
     },
   ],
   todayTogether: {
-    bridePhoto: '/photos/khoanhkhac/anh3.jpg',
-    groomPhoto: '/photos/khoanhkhac/anh7.jpg',
+    bridePhoto: '/photos/CD_CR/anhcodau-tach-nen.png',
+    groomPhoto: '/photos/CD_CR/anhchure-tach-nen.png',
     brideSignature: '/photos/chuki/chukyyen.png',
     groomSignature: '/photos/chuki/chukyhuy-transparent.png',
   },
