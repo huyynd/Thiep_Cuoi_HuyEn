@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles.css';
 
-const isAdminRoute = window.location.pathname.replace(/\/$/, '') === '/huy_en/superadmin';
+const isAdminRoute = window.location.pathname.replace(/\/$/, '') === '/huy_en';
 const Admin = lazy(() => import('./Admin.jsx'));
 
 createRoot(document.getElementById('root')).render(
