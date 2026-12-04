@@ -3,7 +3,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/huy_en/superadmin", "destination": "/index.html" },
+    { "source": "/huy_en", "destination": "/index.html" },
     { "source": "/moi/:path*", "destination": "/index.html" }
   ]
 }
