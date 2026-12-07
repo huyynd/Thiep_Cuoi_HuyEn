@@ -7,6 +7,7 @@ import {
 import { wedding } from './config/wedding.js';
 import { createGuestbookEntry, getGuestbookEntries, isGuestbookConfigured } from './lib/guestbook.js';
 import { getInvitationBySlug } from './lib/invitations.js';
+import { playMusicOnScroll } from './lib/scrollMusic.js';
 
 function getInvitationSlug() {
   const match = window.location.pathname.match(/^\/moi\/([^/]+)\/?$/);
@@ -880,6 +881,7 @@ export default function App() {
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(false);
   const audioRef = useRef(null);
   const musicHintShownRef = useRef(false);
+  const stopScrollMusicRef = useRef(null);
 
   useEffect(() => {
     if (!invitationSlug) {
@@ -1035,37 +1037,17 @@ export default function App() {
     const syncPlaying = () => {
       const isPlaying = !audio.paused;
       setPlaying(isPlaying);
+      if (isPlaying) setShowMusicHint(false);
     };
-    const interactionEvents = ['pointerdown', 'touchstart', 'keydown'];
-    const removeInteractionListeners = () => {
-      interactionEvents.forEach((eventName) => {
-        document.removeEventListener(eventName, startMusic, true);
-      });
-    };
-    const startMusic = async (event) => {
-      // The music button handles its own click. Skipping it here prevents the
-      // mobile gesture listener from playing on pointerdown and immediately
-      // pausing again in the button's click handler.
-      if (event?.target instanceof Element && event.target.closest('.music-button')) return;
-      try {
-        await audio.play();
-        setPlaying(true);
-        removeInteractionListeners();
-      } catch {
-        setPlaying(false);
-      }
-    };
-
-    audio.addEventListener('play', syncPlaying);
+    audio.addEventListener('playing', syncPlaying);
     audio.addEventListener('pause', syncPlaying);
-    interactionEvents.forEach((eventName) => {
-      document.addEventListener(eventName, startMusic, true);
-    });
-    startMusic();
+    const stop = playMusicOnScroll(audio, () => setShowMusicHint(true));
+    stopScrollMusicRef.current = stop;
 
     return () => {
-      removeInteractionListeners();
-      audio.removeEventListener('play', syncPlaying);
+      stop();
+      stopScrollMusicRef.current = null;
+      audio.removeEventListener('playing', syncPlaying);
       audio.removeEventListener('pause', syncPlaying);
     };
   }, [guest]);
@@ -1073,6 +1055,7 @@ export default function App() {
   async function toggleMusic() {
     const audio = audioRef.current;
     if (!audio) return;
+    stopScrollMusicRef.current?.();
     setShowMusicHint(false);
     if (audio.paused) {
       try { await audio.play(); setPlaying(true); }
@@ -1100,7 +1083,7 @@ export default function App() {
   const coverDate = getCoverDate(wedding.calendarDateISO || wedding.dateISO);
 
   return <div className="invitation-sheet">
-    {wedding.musicUrl && <audio ref={audioRef} autoPlay playsInline loop preload="auto" src={wedding.musicUrl} />}
+    {wedding.musicUrl && <audio ref={audioRef} playsInline loop preload="auto" src={wedding.musicUrl} />}
     {/* <PetalFall /> */}
     <section className="photo-cover" aria-label="Ảnh bìa thiệp cưới">
       <img className="photo-cover-image" src="/photos/anhbia.JPG" alt={`Ảnh ${wedding.groom} và ${wedding.bride}`} fetchPriority="high" />
