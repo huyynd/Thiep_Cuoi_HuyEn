@@ -255,9 +255,24 @@ export default function Admin() {
   return <main className="admin-page">
     <section className="admin-shell">
       <header className="admin-header">
-        <div><p className="admin-kicker">WEDDING INVITATION</p><h1>Khách mời</h1><span>{session.user.email}</span></div>
+        <div><p className="admin-kicker">WEDDING INVITATION</p><h1>Quản trị thiệp cưới</h1><span>{session.user.email}</span></div>
         <button className="admin-secondary" type="button" onClick={signOut}><LogOut size={17} /> Đăng xuất</button>
       </header>
+
+      <section className="admin-guestbook">
+        <div className="admin-list-head"><h2>Lời chúc đã gửi</h2></div>
+        {loading ? null : guestbookEntries.length ? <div className="admin-guestbook-list">
+          {guestbookEntries.map((entry) => <article className={`admin-guestbook-entry ${entry.isHidden ? 'is-hidden' : ''}`} key={entry.id}>
+            <div className="admin-guestbook-entry-head"><div><strong>{entry.name}</strong><span>{readableDate(entry.createdAt)}</span></div><span className="admin-entry-status">{entry.isHidden ? 'Đã ẩn' : 'Đang hiện'}</span></div>
+            <p>{entry.message}</p>
+            <small>Gửi từ: {entry.invitationRecipient || entry.invitationSlug || 'Link chung'}</small>
+            <div className="admin-guestbook-actions">
+              <button type="button" onClick={() => setGuestbookHidden(entry, !entry.isHidden)}>{entry.isHidden ? <Eye size={16} /> : <EyeOff size={16} />}{entry.isHidden ? 'Hiện lại' : 'Ẩn'}</button>
+              <button type="button" onClick={() => removeGuestbookEntry(entry)}><Trash2 size={16} /> Xóa</button>
+            </div>
+          </article>)}
+        </div> : <p className="admin-empty"><MessageCircleHeart size={18} /> Chưa có lời chúc nào.</p>}
+      </section>
 
       <div className="admin-stats" aria-label="Tổng quan danh sách khách mời">
         <div><Users size={20} /><strong>{stats.total}</strong><span>Khách mời</span></div>
@@ -289,21 +304,6 @@ export default function Admin() {
           </tr>)}</tbody>
         </table> : <p className="admin-empty">{invitations.length ? 'Không tìm thấy khách mời phù hợp.' : 'Chưa có khách mời nào. Hãy tạo link đầu tiên ở trên.'}</p>}
       </div>}
-
-      <section className="admin-guestbook">
-        <div className="admin-list-head"><h2>Lời chúc đã gửi</h2></div>
-        {loading ? null : guestbookEntries.length ? <div className="admin-guestbook-list">
-          {guestbookEntries.map((entry) => <article className={`admin-guestbook-entry ${entry.isHidden ? 'is-hidden' : ''}`} key={entry.id}>
-            <div className="admin-guestbook-entry-head"><div><strong>{entry.name}</strong><span>{readableDate(entry.createdAt)}</span></div><span className="admin-entry-status">{entry.isHidden ? 'Đã ẩn' : 'Đang hiện'}</span></div>
-            <p>{entry.message}</p>
-            <small>Gửi từ: {entry.invitationRecipient || entry.invitationSlug || 'Link chung'}</small>
-            <div className="admin-guestbook-actions">
-              <button type="button" onClick={() => setGuestbookHidden(entry, !entry.isHidden)}>{entry.isHidden ? <Eye size={16} /> : <EyeOff size={16} />}{entry.isHidden ? 'Hiện lại' : 'Ẩn'}</button>
-              <button type="button" onClick={() => removeGuestbookEntry(entry)}><Trash2 size={16} /> Xóa</button>
-            </div>
-          </article>)}
-        </div> : <p className="admin-empty"><MessageCircleHeart size={18} /> Chưa có lời chúc nào.</p>}
-      </section>
     </section>
   </main>;
 }

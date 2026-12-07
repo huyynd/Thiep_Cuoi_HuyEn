@@ -5609,7 +5609,7 @@ h2,
 
 .admin-guestbook-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
   gap: 15px;
 }
 
@@ -5620,6 +5620,7 @@ h2,
   border: 1px solid #ead9de;
   border-radius: 17px;
   background: #fffdfc;
+  overflow-wrap: anywhere;
 }
 
 .admin-guestbook-entry-head,
@@ -6354,5 +6355,194 @@ h2,
   .guestbook .guestbook-links .guestbook-write-button,
   .guestbook .guestbook-links .guestbook-view-all-button {
     width: 100%;
+  }
+}
+
+/* Give the wide-screen invitation the proportions of a printed photo album. */
+@media (min-width: 860px) {
+  .invitation-sheet {
+    width: min(1080px, calc(100% - 64px));
+    margin: 32px auto;
+    border-radius: 24px;
+    box-shadow: 0 18px 64px rgba(118, 86, 95, .15);
+  }
+
+  .invitation-sheet .photo-cover {
+    --cover-photo-width: 54%;
+    display: grid;
+    grid-template-columns: var(--cover-photo-width) minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    min-height: 0;
+    aspect-ratio: 25 / 16;
+    border-radius: 24px 24px 0 0;
+    color: var(--ink-rose);
+    background: linear-gradient(120deg, #fffdfb, #f8e9ed);
+  }
+
+  .invitation-sheet .photo-cover-image {
+    inset: 0 auto 0 0;
+    width: var(--cover-photo-width);
+    min-width: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+    transform: none;
+  }
+
+  .invitation-sheet .photo-cover-shade,
+  .invitation-sheet .photo-cover-snow {
+    right: auto;
+    width: var(--cover-photo-width);
+  }
+
+  .invitation-sheet .photo-cover-shade {
+    background: linear-gradient(180deg, rgba(251, 233, 237, .08), transparent 48%, rgba(72, 45, 53, .1));
+  }
+
+  .invitation-sheet .photo-cover-frame {
+    border-color: rgba(166, 109, 130, .28);
+  }
+
+  .invitation-sheet :is(.photo-cover-heading, .photo-cover-date, .photo-cover-names) {
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    text-shadow: none;
+  }
+
+  .invitation-sheet .photo-cover-heading {
+    grid-row: 1;
+    align-self: end;
+    justify-content: center;
+    margin: 0 16px 28px;
+    font-size: 15px;
+    letter-spacing: .18em;
+  }
+
+  .invitation-sheet .photo-cover-date {
+    grid-row: 2;
+    gap: 15px;
+    padding-inline: 18px;
+    color: #845369;
+    font-size: clamp(74px, 9vw, 114px);
+  }
+
+  .invitation-sheet .photo-cover-date span {
+    background-image: linear-gradient(125deg, #79485e, #a66d82 55%, #845369);
+    -webkit-text-stroke: 0;
+    filter: none;
+  }
+
+  .invitation-sheet :is(.cover-date-separator, .photo-cover-date small) {
+    color: inherit;
+    text-shadow: none;
+  }
+
+  .invitation-sheet .photo-cover-date small {
+    text-align: center;
+  }
+
+  .invitation-sheet .photo-cover-names {
+    grid-row: 3;
+    align-self: start;
+    justify-self: center;
+    justify-content: center;
+    margin: 30px 16px 0;
+    padding-top: 19px;
+    border-top: 1px solid #dfbcc8;
+    font-size: 16px;
+  }
+
+  .invitation-sheet .hero {
+    min-height: 0;
+    padding-block: 66px 62px;
+  }
+
+  .invitation-sheet .event-card-invitation,
+  .invitation-sheet .event-card-venues {
+    max-width: 890px;
+    padding-inline: clamp(24px, 3vw, 42px);
+  }
+
+  .invitation-sheet .wedding-invitation-events {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+    gap: clamp(15px, 2.5vw, 36px);
+    max-width: none;
+  }
+
+  .invitation-sheet .invitation-event-title {
+    display: grid;
+    min-height: 2.6em;
+    place-items: center;
+    font-size: 16px;
+  }
+
+  .invitation-sheet .invitation-event-divider {
+    height: auto;
+    margin: 0;
+  }
+
+  .invitation-sheet .invitation-event-date span {
+    font-size: 15px;
+    padding-inline: 8px;
+  }
+
+  .invitation-sheet .invitation-event-date strong {
+    min-width: 84px;
+    padding-inline: 9px;
+    font-size: 74px;
+  }
+
+  .invitation-sheet .venues-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .invitation-sheet .venue-map-card {
+    grid-template-rows: 1fr auto auto;
+  }
+
+  .invitation-sheet .moments-carousel {
+    --album-width: min(100%, clamp(320px, 51svh, 480px));
+  }
+
+  .invitation-sheet .moments-carousel :is(.carousel-shell, .carousel-thumbnails, .carousel-scrollbar) {
+    width: var(--album-width);
+  }
+
+  .invitation-sheet .thanks-photo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(135deg, #fff9f8, #f6e5ec);
+  }
+
+  .invitation-sheet .thanks-photo > img:not(.thanks-photo-floral),
+  .invitation-sheet .thanks-photo-overlay {
+    left: 50%;
+    width: 50%;
+  }
+
+  .invitation-sheet .thanks-photo-overlay {
+    background: linear-gradient(160deg, rgba(255, 249, 248, .12), transparent 60%, rgba(79, 52, 63, .12));
+  }
+
+  .invitation-sheet .thanks-photo-content {
+    grid-column: 1;
+    width: 100%;
+    margin: 0;
+    padding: 36px;
+    color: #744b5c;
+  }
+
+  .invitation-sheet .thanks-photo-content > p {
+    padding: 0;
+    background: none;
+    text-shadow: none;
+  }
+
+  .invitation-sheet > footer {
+    border-radius: 0 0 24px 24px;
   }
 }

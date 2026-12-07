@@ -1099,7 +1099,7 @@ export default function App() {
 
   const coverDate = getCoverDate(wedding.calendarDateISO || wedding.dateISO);
 
-  return <>
+  return <div className="invitation-sheet">
     {wedding.musicUrl && <audio ref={audioRef} autoPlay playsInline loop preload="auto" src={wedding.musicUrl} />}
     {/* <PetalFall /> */}
     <section className="photo-cover" aria-label="Ảnh bìa thiệp cưới">
@@ -1207,5 +1207,5 @@ export default function App() {
       </button>
     </div>
     <footer>Made with <Heart size={12} fill="currentColor" /> · {wedding.groom} & {wedding.bride}</footer>
-  </>;
+  </div>;
 }
