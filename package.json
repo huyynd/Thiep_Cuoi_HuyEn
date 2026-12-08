@@ -12,7 +12,8 @@
     "prebuild": "node scripts/sync-guests.mjs",
     "build": "vite build && node scripts/build-invite-pages.mjs",
     "preview": "vite preview --host 0.0.0.0",
-    "links": "node scripts/sync-guests.mjs"
+    "links": "node scripts/sync-guests.mjs",
+    "photos:gallery": "node scripts/optimize-gallery.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
+    "sharp": "^0.35.6",
     "vite": "^6.3.5"
   }
 }

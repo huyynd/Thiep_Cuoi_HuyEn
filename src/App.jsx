@@ -5,6 +5,7 @@ import {
   ExternalLink, Heart, MapPin, Music2, PenLine, Send, X
 } from 'lucide-react';
 import { wedding } from './config/wedding.js';
+import { galleryImagePath } from './lib/galleryImages.js';
 import { createGuestbookEntry, getGuestbookEntries, isGuestbookConfigured } from './lib/guestbook.js';
 import { getInvitationBySlug } from './lib/invitations.js';
 import { playMusicOnScroll } from './lib/scrollMusic.js';
@@ -323,6 +324,7 @@ function MomentsCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [loadedDetailPhoto, setLoadedDetailPhoto] = useState(null);
   const [thumbnailScroll, setThumbnailScroll] = useState({ left: 0, max: 0, viewport: 1, content: 1 });
   const thumbnailsRef = useRef(null);
   const thumbnailScrollLeftRef = useRef(0);
@@ -395,6 +397,10 @@ function MomentsCarousel() {
   }, [isLightboxOpen, photos.length]);
 
   if (!photos.length) return null;
+
+  const activePhoto = photos[activeIndex];
+  const previewPhoto = galleryImagePath(activePhoto, 'preview');
+  const detailPhoto = isLightboxOpen ? galleryImagePath(activePhoto, 'detail') : null;
 
   // Keep a manually selected photo for six seconds, then continue the loop.
   const pauseAutoplay = () => {
@@ -511,7 +517,7 @@ function MomentsCarousel() {
     <p className="moments-intro">Những khoảnh khắc đẹp trên hành trình yêu thương</p>
     <div className="carousel-shell">
       <button className="carousel-featured" type="button" onClick={openLightbox} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} aria-label="Mở ảnh toàn màn hình">
-        <img className="carousel-featured-image" src={photos[activeIndex]} alt={`Khoảnh khắc của ${wedding.groom} và ${wedding.bride} ${activeIndex + 1}`} loading="lazy" />
+        <img className="carousel-featured-image" src={previewPhoto} alt={`Khoảnh khắc của ${wedding.groom} và ${wedding.bride} ${activeIndex + 1}`} loading="lazy" decoding="async" />
       </button>
     </div>
     <div className="carousel-thumbnails" ref={thumbnailsRef} aria-label="Chọn ảnh" onPointerDown={pauseAutoplay} onScroll={preserveThumbnailPosition}>
@@ -523,7 +529,7 @@ function MomentsCarousel() {
         aria-label={`Xem ảnh ${index + 1}`}
         aria-current={index === activeIndex ? 'true' : undefined}
       >
-        <img src={photo} alt="" loading="lazy" decoding="async" />
+        <img src={galleryImagePath(photo, 'thumb')} alt="" loading="lazy" decoding="async" />
       </button>)}
     </div>
     <div className="carousel-scrollbar" aria-label="Cuộn danh sách ảnh">
@@ -552,7 +558,20 @@ function MomentsCarousel() {
       <button className="gallery-lightbox-close" type="button" aria-label="Đóng" onClick={closeLightbox}><X size={27} /></button>
       {photos.length > 1 && <button className="gallery-lightbox-nav is-prev" type="button" aria-label="Ảnh trước" onClick={() => moveLightboxPhoto(-1)}><ChevronLeft size={28} /></button>}
       <figure className="gallery-lightbox-figure" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-        <img src={photos[activeIndex]} alt={`Khoảnh khắc ${activeIndex + 1} của ${wedding.groom} và ${wedding.bride}`} />
+        <div className="gallery-lightbox-image">
+          <img src={previewPhoto} alt={`Khoảnh khắc ${activeIndex + 1} của ${wedding.groom} và ${wedding.bride}`} decoding="async" />
+          <img
+            key={detailPhoto}
+            className="gallery-lightbox-image-detail"
+            src={detailPhoto}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            fetchPriority="high"
+            data-loaded={loadedDetailPhoto === detailPhoto}
+            onLoad={() => setLoadedDetailPhoto(detailPhoto)}
+          />
+        </div>
         <div className="gallery-lightbox-thumbnails" aria-label="Chọn ảnh chi tiết" onTouchStart={(event) => event.stopPropagation()} onTouchEnd={(event) => event.stopPropagation()}>
           {photos.map((photo, index) => <button
             type="button"
@@ -561,7 +580,7 @@ function MomentsCarousel() {
             onClick={() => setActiveIndex(index)}
             aria-label={`Xem ảnh ${index + 1}`}
             aria-current={index === activeIndex ? 'true' : undefined}
-          ><img src={photo} alt="" loading="lazy" decoding="async" /></button>)}
+          ><img src={galleryImagePath(photo, 'thumb')} alt="" decoding="async" /></button>)}
         </div>
       </figure>
       {photos.length > 1 && <button className="gallery-lightbox-nav is-next" type="button" aria-label="Ảnh tiếp theo" onClick={() => moveLightboxPhoto(1)}><ChevronRight size={28} /></button>}
