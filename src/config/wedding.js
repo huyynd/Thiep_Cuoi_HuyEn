@@ -57,7 +57,7 @@ export const wedding = {
     brideRole: 'Trưởng Công Chúa',
   },
   // URL Vercel CHÍNH THỨC sau khi triển khai (không có dấu / cuối).
-  siteUrl: 'https://thiepcuoihuyyen.vercel.app',
+  siteUrl: 'https://huyyenforever.vercel.app',
   // Đặt ảnh trong public/photos/ và nhập đường dẫn, ví dụ '/photos/anh-1.jpg'.
   photos: [],
   // Ảnh cho slideshow "Khoảnh khắc của chúng mình".
@@ -127,5 +127,5 @@ export const wedding = {
   musicUrl: '/music/ngaydautien.mp3',
   // Ảnh xem trước khi chia sẻ link trên Zalo/Facebook, phải là URL HTTPS đầy đủ.
   // Ví dụ: 'https://ten-mien-cua-ban.vercel.app/photos/anh-bia.jpg'
-  shareImageUrl: 'https://thiepcuoihuyyen.vercel.app/photos/social-preview-v2.jpg'
+  shareImageUrl: 'https://huyyenforever.vercel.app/photos/social-preview-v2.jpg'
 };

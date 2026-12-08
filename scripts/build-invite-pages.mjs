@@ -13,20 +13,23 @@ function escapeHtml(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
-function replaceTag(html, search, replacement) {
-  if (!html.includes(search)) throw new Error(`Không tìm thấy placeholder trong HTML: ${search}`);
-  return html.replace(search, replacement);
+function setMeta(html, attribute, key, value) {
+  const pattern = new RegExp(`(<meta ${attribute}="${key}" content=")[^"]*(")`);
+  if (!pattern.test(html)) throw new Error(`Không tìm thấy thẻ meta: ${key}`);
+  return html.replace(pattern, (_tag, start, end) => start + escapeHtml(value) + end);
 }
 
 for (const guest of guests) {
   const heading = `Thiệp cưới ${wedding.groom} & ${wedding.bride} kính mời ${guest.name}`;
-  const description = `Trân trọng kính mời ${guest.name} đến chung vui cùng ${wedding.groom} và ${wedding.bride} vào ${wedding.dateLabel}.`;
+  const description = `Trân trọng kính mời ${guest.name} đến chung vui cùng ${wedding.groom} & ${wedding.bride} vào ${wedding.dateLabel}.`;
   const url = `${wedding.siteUrl.replace(/\/+$/, '')}/moi/${guest.slug}`;
-  let html = index;
-  html = replaceTag(html, '<title>Đức Huy &amp; Bùi Yến</title>', `<title>${escapeHtml(heading)}</title>`);
-  html = replaceTag(html, 'content="Trân trọng kính mời bạn đến chung vui cùng Đức Huy và Bùi Yến."', `content="${escapeHtml(description)}"`);
-  html = replaceTag(html, 'content="Đức Huy &amp; Bùi Yến"', `content="${escapeHtml(heading)}"`);
-  html = replaceTag(html, 'content="https://thiepcuoihuyyen.vercel.app/"', `content="${escapeHtml(url)}"`);
+  let html = index.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(heading)}</title>`);
+  html = setMeta(html, 'name', 'description', description);
+  html = setMeta(html, 'property', 'og:title', heading);
+  html = setMeta(html, 'property', 'og:description', description);
+  html = setMeta(html, 'name', 'twitter:title', heading);
+  html = setMeta(html, 'name', 'twitter:description', description);
+  html = setMeta(html, 'property', 'og:url', url);
   // Generate an index page in each guest folder so the public URL
   // `/moi/<guest-slug>` is resolved directly by Vercel (and other static
   // hosts) without relying on their optional clean-URL behaviour.
