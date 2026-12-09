@@ -109,10 +109,12 @@
 }
 
 .gallery-lightbox-thumbnails {
+  --lightbox-thumb-width: 64px;
+  --lightbox-thumb-gap: 8px;
   align-self: end;
   display: flex;
   width: min(100%, 720px);
-  gap: 8px;
+  gap: var(--lightbox-thumb-gap);
   padding: 2px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
@@ -121,17 +123,24 @@
   touch-action: pan-x;
 }
 
+.gallery-lightbox-thumbnails::before,
+.gallery-lightbox-thumbnails::after {
+  content: '';
+  flex: 0 0 max(0px, calc(50% - var(--lightbox-thumb-width) / 2 - var(--lightbox-thumb-gap)));
+  pointer-events: none;
+}
+
 .gallery-lightbox-thumbnails::-webkit-scrollbar {
   display: none;
 }
 
 .gallery-lightbox-thumbnails button {
-  flex: 0 0 64px;
-  width: 64px;
+  flex: 0 0 var(--lightbox-thumb-width);
+  width: var(--lightbox-thumb-width);
   height: 58px;
   padding: 3px;
   overflow: hidden;
-  scroll-snap-align: start;
+  scroll-snap-align: center;
   border: 1px solid rgba(255, 255, 255, .25);
   border-radius: 9px;
   background: rgba(255, 255, 255, .08);
@@ -6003,15 +6012,30 @@ h2,
 }
 
 .moments-carousel .carousel-thumbnails {
+  --album-thumb-width: 60px;
+  --album-thumb-gap: 11px;
   width: min(100%, 790px);
-  gap: 11px;
+  gap: var(--album-thumb-gap);
   margin-top: 7px;
   padding: 6px 3px 4px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-padding-inline: 3px;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: none;
   scrollbar-width: none;
+}
+
+.moments-carousel .carousel-thumbnails:has(> button:nth-child(4))::after {
+  content: '';
+  flex: 0 0 max(0px, calc(50% - var(--album-thumb-width) / 2 - var(--album-thumb-gap)));
+  pointer-events: none;
+}
+
+.moments-carousel .carousel-thumbnails[data-following="true"]::before {
+  content: '';
+  flex: 0 0 max(0px, calc(50% - var(--album-thumb-width) * 3.5 - var(--album-thumb-gap) * 3));
+  margin-inline-start: calc(-1 * var(--album-thumb-gap));
+  pointer-events: none;
 }
 
 .moments-carousel .carousel-thumbnails::-webkit-scrollbar {
@@ -6020,11 +6044,10 @@ h2,
 
 .moments-carousel .carousel-thumbnail {
   flex: 0 0 auto;
-  height: 90px;
-  aspect-ratio: 2 / 3;
+  width: var(--album-thumb-width);
+  height: calc(var(--album-thumb-width) * 1.5);
   padding: 0;
   overflow: hidden;
-  scroll-snap-align: start;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -6050,11 +6073,8 @@ h2,
 
 @media (max-width: 720px) {
   .moments-carousel .carousel-thumbnails {
-    gap: 8px;
-  }
-
-  .moments-carousel .carousel-thumbnail {
-    height: 76px;
+    --album-thumb-width: calc(76px * 2 / 3);
+    --album-thumb-gap: 8px;
   }
 
   .moments-carousel .carousel-scrollbar {

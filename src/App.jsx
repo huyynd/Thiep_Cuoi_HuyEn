@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Download,
@@ -319,6 +319,22 @@ function VenueMap({ house, label }) {
   </article>;
 }
 
+function scrollThumbnailStrip(strip, index, smooth) {
+  if (!strip) return;
+
+  const thumbnail = index == null ? null : strip.children[index]?.getBoundingClientRect();
+  const left = thumbnail
+    ? strip.scrollLeft + thumbnail.left - strip.getBoundingClientRect().left
+      - strip.clientLeft + (thumbnail.width - strip.clientWidth) / 2
+    : 0;
+
+  if (smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    strip.scrollTo({ left, behavior: 'smooth' });
+  } else {
+    strip.scrollLeft = left;
+  }
+}
+
 function MomentsCarousel() {
   const photos = wedding.momentPhotos || [];
   const [activeIndex, setActiveIndex] = useState(0);
@@ -327,16 +343,16 @@ function MomentsCarousel() {
   const [loadedDetailPhoto, setLoadedDetailPhoto] = useState(null);
   const [thumbnailScroll, setThumbnailScroll] = useState({ left: 0, max: 0, viewport: 1, content: 1 });
   const thumbnailsRef = useRef(null);
-  const thumbnailScrollLeftRef = useRef(0);
+  const lightboxThumbnailsRef = useRef(null);
+  const lightboxStripPositionedRef = useRef(false);
   const touchStartXRef = useRef(null);
   const didSwipeRef = useRef(false);
   const scrollbarDragRef = useRef(null);
   const autoplayResumeTimerRef = useRef(null);
 
-  const preserveThumbnailPosition = () => {
+  const updateThumbnailScroll = () => {
     const element = thumbnailsRef.current;
     if (!element) return;
-    thumbnailScrollLeftRef.current = element.scrollLeft;
     setThumbnailScroll({
       left: element.scrollLeft,
       max: Math.max(0, element.scrollWidth - element.clientWidth),
@@ -348,7 +364,7 @@ function MomentsCarousel() {
   useEffect(() => {
     const element = thumbnailsRef.current;
     if (!element) return undefined;
-    const update = () => preserveThumbnailPosition();
+    const update = () => updateThumbnailScroll();
     const frame = window.requestAnimationFrame(update);
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
     observer?.observe(element);
@@ -363,7 +379,6 @@ function MomentsCarousel() {
   useEffect(() => {
     if (photos.length < 2 || isAutoplayPaused || isLightboxOpen) return undefined;
     const timer = window.setInterval(() => {
-      preserveThumbnailPosition();
       setActiveIndex((current) => (current + 1) % photos.length);
     }, 5000);
     return () => window.clearInterval(timer);
@@ -373,9 +388,20 @@ function MomentsCarousel() {
     if (autoplayResumeTimerRef.current) window.clearTimeout(autoplayResumeTimerRef.current);
   }, []);
 
-  useEffect(() => {
-    if (thumbnailsRef.current) thumbnailsRef.current.scrollLeft = thumbnailScrollLeftRef.current;
+  useLayoutEffect(() => {
+    // Keep the initial row in place for photos 1–3, including after the loop wraps.
+    scrollThumbnailStrip(thumbnailsRef.current, activeIndex < 3 ? null : activeIndex, true);
   }, [activeIndex]);
+
+  useLayoutEffect(() => {
+    if (!isLightboxOpen) {
+      lightboxStripPositionedRef.current = false;
+      return;
+    }
+
+    scrollThumbnailStrip(lightboxThumbnailsRef.current, activeIndex, lightboxStripPositionedRef.current);
+    lightboxStripPositionedRef.current = true;
+  }, [activeIndex, isLightboxOpen]);
 
   useEffect(() => {
     if (!isLightboxOpen) return undefined;
@@ -385,8 +411,11 @@ function MomentsCarousel() {
         setIsLightboxOpen(false);
         setIsAutoplayPaused(false);
       }
-      if (event.key === 'ArrowLeft') setActiveIndex((current) => (current - 1 + photos.length) % photos.length);
-      if (event.key === 'ArrowRight') setActiveIndex((current) => (current + 1) % photos.length);
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        const step = event.key === 'ArrowLeft' ? -1 : 1;
+        setActiveIndex((current) => (current + step + photos.length) % photos.length);
+      }
     };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
@@ -407,7 +436,6 @@ function MomentsCarousel() {
     setIsAutoplayPaused(true);
     if (autoplayResumeTimerRef.current) window.clearTimeout(autoplayResumeTimerRef.current);
     autoplayResumeTimerRef.current = window.setTimeout(() => {
-      preserveThumbnailPosition();
       setActiveIndex((current) => (current + 1) % photos.length);
       setIsAutoplayPaused(false);
       autoplayResumeTimerRef.current = null;
@@ -416,16 +444,18 @@ function MomentsCarousel() {
 
   const movePhoto = (step) => {
     pauseAutoplay();
-    preserveThumbnailPosition();
     setActiveIndex((current) => (current + step + photos.length) % photos.length);
   };
   const moveLightboxPhoto = (step) => {
-    preserveThumbnailPosition();
     setActiveIndex((current) => (current + step + photos.length) % photos.length);
   };
   const choosePhoto = (index) => {
     pauseAutoplay();
-    preserveThumbnailPosition();
+    if (index === activeIndex && index >= 3) scrollThumbnailStrip(thumbnailsRef.current, index, true);
+    setActiveIndex(index);
+  };
+  const chooseLightboxPhoto = (index) => {
+    if (index === activeIndex) scrollThumbnailStrip(lightboxThumbnailsRef.current, index, true);
     setActiveIndex(index);
   };
 
@@ -520,7 +550,14 @@ function MomentsCarousel() {
         <img className="carousel-featured-image" src={previewPhoto} alt={`Khoảnh khắc của ${wedding.groom} và ${wedding.bride} ${activeIndex + 1}`} loading="lazy" decoding="async" />
       </button>
     </div>
-    <div className="carousel-thumbnails" ref={thumbnailsRef} aria-label="Chọn ảnh" onPointerDown={pauseAutoplay} onScroll={preserveThumbnailPosition}>
+    <div
+      className="carousel-thumbnails"
+      ref={thumbnailsRef}
+      aria-label="Chọn ảnh"
+      data-following={activeIndex >= 3}
+      onPointerDown={pauseAutoplay}
+      onScroll={updateThumbnailScroll}
+    >
       {photos.map((photo, index) => <button
         type="button"
         key={photo}
@@ -572,12 +609,12 @@ function MomentsCarousel() {
             onLoad={() => setLoadedDetailPhoto(detailPhoto)}
           />
         </div>
-        <div className="gallery-lightbox-thumbnails" aria-label="Chọn ảnh chi tiết" onTouchStart={(event) => event.stopPropagation()} onTouchEnd={(event) => event.stopPropagation()}>
+        <div className="gallery-lightbox-thumbnails" ref={lightboxThumbnailsRef} aria-label="Chọn ảnh chi tiết" onTouchStart={(event) => event.stopPropagation()} onTouchEnd={(event) => event.stopPropagation()}>
           {photos.map((photo, index) => <button
             type="button"
             key={photo}
             className={index === activeIndex ? 'is-active' : ''}
-            onClick={() => setActiveIndex(index)}
+            onClick={() => chooseLightboxPhoto(index)}
             aria-label={`Xem ảnh ${index + 1}`}
             aria-current={index === activeIndex ? 'true' : undefined}
           ><img src={galleryImagePath(photo, 'thumb')} alt="" decoding="async" /></button>)}
