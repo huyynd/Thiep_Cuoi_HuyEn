@@ -325,7 +325,7 @@ function scrollThumbnailStrip(strip, index, smooth) {
   const thumbnail = index == null ? null : strip.children[index]?.getBoundingClientRect();
   const left = thumbnail
     ? strip.scrollLeft + thumbnail.left - strip.getBoundingClientRect().left
-      - strip.clientLeft + (thumbnail.width - strip.clientWidth) / 2
+    - strip.clientLeft + (thumbnail.width - strip.clientWidth) / 2
     : 0;
 
   if (smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -380,7 +380,7 @@ function MomentsCarousel() {
     if (photos.length < 2 || isAutoplayPaused || isLightboxOpen) return undefined;
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % photos.length);
-    }, 5000);
+    }, 3_000);
     return () => window.clearInterval(timer);
   }, [photos.length, isAutoplayPaused, isLightboxOpen]);
 
@@ -433,6 +433,7 @@ function MomentsCarousel() {
 
   // Keep a manually selected photo for six seconds, then continue the loop.
   const pauseAutoplay = () => {
+    if (isLightboxOpen) return;
     setIsAutoplayPaused(true);
     if (autoplayResumeTimerRef.current) window.clearTimeout(autoplayResumeTimerRef.current);
     autoplayResumeTimerRef.current = window.setTimeout(() => {
