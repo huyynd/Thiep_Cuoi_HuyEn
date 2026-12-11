@@ -506,9 +506,16 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+.invitation-sheet {
+  --music-button-size: 44px;
+  --music-button-left: max(14px, env(safe-area-inset-left));
+  --music-button-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
 .photo-cover {
   --cover-image-crop-top: 16%;
   --cover-image-crop-left: 16%;
+  --cover-label-inset: max(clamp(32px, 5vw, 62px), calc(var(--music-button-left) + var(--music-button-size) + 10px));
   --cover-date-bottom: clamp(88px, 12svh, 138px);
   --cover-names-bottom: clamp(78px, 9vw, 110px);
   --cover-shade-top: .32;
@@ -657,10 +664,10 @@ a:focus-visible {
 .photo-cover-heading {
   position: absolute;
   z-index: 3;
-  top: clamp(64px, 5vw, 75px);
-  left: clamp(32px, 5vw, 62px);
-  right: clamp(32px, 5vw, 62px);
+  top: max(clamp(32px, 6svh, 50px), calc(env(safe-area-inset-top) + 14px));
+  inset-inline: var(--cover-label-inset);
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   font: 700 clamp(16px, 2.1vw, 25px)/1 'Cormorant Garamond', Georgia, serif;
@@ -768,9 +775,9 @@ a:focus-visible {
   position: absolute;
   z-index: 3;
   bottom: var(--cover-names-bottom);
-  left: clamp(32px, 5vw, 62px);
-  right: clamp(32px, 5vw, 62px);
+  inset-inline: var(--cover-label-inset);
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   font: 700 clamp(14px, 1.8vw, 22px)/1.2 'Cormorant Garamond', Georgia, serif;
@@ -3272,9 +3279,6 @@ h2,
 
 @media (max-width: 480px) {
   .photo-cover-heading {
-    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
-    left: 31px;
-    right: 31px;
     font-size: 14px;
     letter-spacing: .08em;
   }
@@ -3285,10 +3289,7 @@ h2,
   }
 
   .photo-cover-names {
-    bottom: 40px;
-    left: 31px;
-    right: 31px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .photo-cover-scroll {
@@ -5225,8 +5226,8 @@ h2,
 
 @media (max-width: 480px) {
   .photo-cover {
-    --cover-date-bottom: clamp(104px, 13svh, 132px);
-    --cover-names-bottom: 92px;
+    --cover-date-bottom: max(clamp(104px, 13svh, 132px), calc(var(--cover-names-bottom) + 34px));
+    --cover-names-bottom: max(76px, calc(var(--music-button-bottom) + var(--music-button-size) + 18px));
   }
 
   .photo-cover-date {
@@ -5716,7 +5717,7 @@ h2,
   background: #f9edf0;
 }
 
-/* Keep the two viewing controls at opposite top corners. */
+/* Keep auto-scroll top-left and music within thumb reach at bottom-left. */
 .floating-controls {
   position: fixed;
   z-index: 20;
@@ -5728,13 +5729,15 @@ h2,
   position: relative;
   right: auto;
   bottom: auto;
+  width: var(--music-button-size);
+  height: var(--music-button-size);
   pointer-events: auto;
 }
 
 .music-control-wrap {
   position: fixed;
-  top: max(14px, env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
+  left: var(--music-button-left);
+  bottom: var(--music-button-bottom);
   display: grid;
   place-items: center;
   pointer-events: auto;
@@ -5742,7 +5745,7 @@ h2,
 
 .music-hint {
   position: absolute;
-  right: calc(100% + 11px);
+  left: calc(100% + 11px);
   bottom: 50%;
   width: max-content;
   max-width: min(310px, calc(100vw - 128px));
@@ -5762,19 +5765,19 @@ h2,
 
 .music-hint::after {
   position: absolute;
-  right: -6px;
+  left: -6px;
   bottom: 50%;
   width: 11px;
   height: 11px;
   content: '';
-  border-top: 1px solid rgba(190, 116, 141, .62);
-  border-right: 1px solid rgba(190, 116, 141, .62);
+  border-bottom: 1px solid rgba(190, 116, 141, .62);
+  border-left: 1px solid rgba(190, 116, 141, .62);
   background: rgba(255, 249, 248, .96);
   transform: translateY(50%) rotate(45deg);
 }
 
 @keyframes musicHintIn {
-  from { opacity: 0; transform: translate(10px, 50%); }
+  from { opacity: 0; transform: translate(-10px, 50%); }
   to { opacity: 1; transform: translate(0, 50%); }
 }
 
@@ -5782,7 +5785,7 @@ h2,
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
   left: max(14px, env(safe-area-inset-left));
-  display: grid;
+  display: none;
   width: 44px;
   height: 44px;
   place-items: center;
@@ -5840,18 +5843,13 @@ h2,
 }
 
 @media (max-width: 480px) {
-  .music-control-wrap {
-    top: max(10px, env(safe-area-inset-top));
-    right: max(10px, env(safe-area-inset-right));
-  }
-
-  .floating-controls .music-button {
-    width: 43px;
-    height: 43px;
+  .invitation-sheet {
+    --music-button-left: max(10px, env(safe-area-inset-left));
+    --music-button-bottom: max(12px, env(safe-area-inset-bottom));
   }
 
   .music-hint {
-    right: calc(100% + 9px);
+    left: calc(100% + 9px);
     max-width: calc(100vw - 118px);
     padding: 9px 14px;
     font-size: 15px;
@@ -5864,10 +5862,6 @@ h2,
     height: 43px;
   }
 
-  /* The controls now sit at the top, so restore the original name position. */
-  .photo-cover-names {
-    bottom: 40px;
-  }
 }
 
 /* A compact shortcut keeps practical directions within reach from the start. */
@@ -6449,11 +6443,16 @@ h2,
     text-shadow: none;
   }
 
+  .invitation-sheet :is(.photo-cover-heading, .photo-cover-names) {
+    width: min(calc(100% - 32px), 270px);
+    justify-self: center;
+    justify-content: space-between;
+  }
+
   .invitation-sheet .photo-cover-heading {
     grid-row: 1;
     align-self: end;
-    justify-content: center;
-    margin: 0 16px 28px;
+    margin: 0 0 28px;
     font-size: 15px;
     letter-spacing: .18em;
   }
@@ -6484,9 +6483,7 @@ h2,
   .invitation-sheet .photo-cover-names {
     grid-row: 3;
     align-self: start;
-    justify-self: center;
-    justify-content: center;
-    margin: 30px 16px 0;
+    margin: 30px 0 0;
     padding-top: 19px;
     border-top: 1px solid #dfbcc8;
     font-size: 16px;
