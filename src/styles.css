@@ -2957,12 +2957,13 @@ h2 {
 
 .thanks-photo {
   position: relative;
-  min-height: min(900px, 185vw);
+  min-height: 0;
+  aspect-ratio: 6 / 5;
   overflow: hidden;
   display: grid;
   place-items: center;
   isolation: isolate;
-  background: #563d47;
+  background: #fff;
 }
 
 .thanks-photo>img:not(.thanks-photo-floral),
@@ -2976,7 +2977,7 @@ h2 {
 .thanks-photo>img:not(.thanks-photo-floral) {
   z-index: -3;
   object-fit: cover;
-  object-position: 25% center;
+  object-position: center;
 }
 
 .thanks-photo-overlay {
@@ -5894,10 +5895,7 @@ h2,
 
 /* Keep the final thank-you brief, with contrast only behind the white text. */
 .thanks-photo-overlay {
-  background:
-    linear-gradient(135deg, rgba(255, 249, 248, .13), rgba(243, 203, 214, .1) 48%, rgba(255, 249, 248, .08)),
-    radial-gradient(ellipse 76% 40% at 50% 50%, rgba(49, 31, 37, .6), transparent 74%),
-    linear-gradient(180deg, rgba(39, 24, 30, .08), transparent 32%, transparent 65%, rgba(45, 27, 34, .28));
+  background: radial-gradient(ellipse 74% 34% at 50% 50%, rgba(49, 31, 37, .35), transparent 72%);
 }
 
 .thanks-photo-content>p {
@@ -6551,7 +6549,7 @@ h2,
   .invitation-sheet .thanks-photo {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     min-height: 0;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 2 / 1;
     background: linear-gradient(135deg, #fff9f8, #f6e5ec);
   }
 
@@ -6561,8 +6559,14 @@ h2,
     width: 50%;
   }
 
+  .invitation-sheet .thanks-photo > img:not(.thanks-photo-floral) {
+    object-fit: contain;
+    object-position: center;
+    mix-blend-mode: multiply;
+  }
+
   .invitation-sheet .thanks-photo-overlay {
-    background: linear-gradient(160deg, rgba(255, 249, 248, .12), transparent 60%, rgba(79, 52, 63, .12));
+    background: none;
   }
 
   .invitation-sheet .thanks-photo-content {
