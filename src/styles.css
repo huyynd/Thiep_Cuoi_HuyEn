@@ -6587,3 +6587,250 @@ h2,
     border-radius: 0 0 24px 24px;
   }
 }
+
+/* Pastel-pink opening gate shown before revealing the full invitation. */
+.invitation-gate {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 16%, rgba(255, 249, 250, .86), transparent 44%),
+    radial-gradient(circle at 84% 84%, rgba(214, 152, 175, .44), transparent 48%),
+    linear-gradient(155deg, #fbe8ef 0%, #f3d2de 48%, #e8bccd 100%);
+  transition: opacity .46s ease, visibility .46s ease;
+}
+
+.invitation-gate.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.invitation-gate-hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.invitation-gate-hearts span {
+  position: absolute;
+  left: var(--heart-left);
+  top: var(--heart-top);
+  font-size: var(--heart-size);
+  line-height: 1;
+  color: rgba(255, 250, 252, .68);
+  text-shadow: 0 2px 10px rgba(176, 102, 128, .22);
+  animation: gateHeartFloat var(--heart-duration) ease-in-out var(--heart-delay) infinite;
+}
+
+.invitation-gate-hearts span:nth-child(even) {
+  color: rgba(182, 108, 134, .28);
+}
+
+@keyframes gateHeartFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: .35;
+  }
+  50% {
+    transform: translate3d(var(--heart-drift), -22px, 0) scale(1.14);
+    opacity: .82;
+  }
+}
+
+.invitation-gate-card {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  width: min(370px, 100%);
+  padding: clamp(32px, 6vw, 42px) clamp(26px, 6vw, 38px) clamp(34px, 6vw, 44px);
+  border: 1px solid rgba(255, 255, 255, .92);
+  border-radius: 22px;
+  color: #7a5260;
+  text-align: center;
+  background: linear-gradient(170deg, #fffefd 0%, #fff8fa 62%, #fdf0f4 100%);
+  box-shadow: 0 24px 60px rgba(132, 74, 96, .2), 0 4px 18px rgba(132, 74, 96, .08);
+  transition: transform .46s cubic-bezier(.22, 1, .36, 1), opacity .42s ease;
+  animation: gateCardIn .55s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.invitation-gate.is-closing .invitation-gate-card {
+  transform: scale(.96) translateY(-10px);
+  opacity: 0;
+}
+
+@keyframes gateCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.invitation-gate-floral {
+  position: absolute;
+  z-index: 0;
+  width: clamp(114px, 28vw, 144px);
+  opacity: .56;
+  pointer-events: none;
+  user-select: none;
+}
+
+.invitation-gate-floral.is-top-left {
+  top: -22px;
+  left: -24px;
+  transform: scaleY(-1) rotate(-8deg);
+}
+
+.invitation-gate-floral.is-bottom-right {
+  right: -24px;
+  bottom: -24px;
+  transform: scaleX(-1) rotate(-8deg);
+}
+
+.invitation-gate-seal,
+.invitation-gate-names,
+.invitation-gate-divider,
+.invitation-gate-date,
+.invitation-gate-invite,
+.invitation-gate-button {
+  position: relative;
+  z-index: 1;
+}
+
+.invitation-gate-seal {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(145deg, #d78aa3, #b56c85);
+  box-shadow: 0 10px 24px rgba(173, 102, 128, .34), inset 0 1px 1px rgba(255, 255, 255, .45);
+}
+
+.invitation-gate-names {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: #7c4f5f;
+  font: 500 clamp(33px, 7.5vw, 40px)/1.12 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: .01em;
+}
+
+.invitation-gate-names em {
+  font-style: italic;
+  font-size: .56em;
+  line-height: 1.25;
+  color: #a77486;
+}
+
+.invitation-gate-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(176px, 72%);
+  margin: 20px auto 18px;
+  color: #b5778c;
+}
+
+.invitation-gate-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(181, 119, 140, .48), transparent);
+}
+
+.invitation-gate-date {
+  margin: 0;
+  color: #825867;
+  font: 500 clamp(17px, 4.2vw, 20px)/1.35 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: .02em;
+}
+
+.invitation-gate-invite {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0 26px;
+}
+
+.invitation-gate-invite span {
+  color: #8a606f;
+  font: 500 clamp(18px, 4.4vw, 21px)/1.35 'Cormorant Garamond', Georgia, serif;
+}
+
+.invitation-gate-invite strong {
+  color: #744456;
+  font: 600 clamp(19px, 4.6vw, 22px)/1.3 'Cormorant Garamond', Georgia, serif;
+}
+
+.invitation-gate-button {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 190px;
+  padding: 13px 34px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, #d78ba4 0%, #bd718b 54%, #ab5e78 100%);
+  box-shadow: 0 10px 26px rgba(176, 98, 124, .34);
+  font: 600 18px/1.2 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+}
+
+.invitation-gate-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .32), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: gateButtonSheen 3.6s ease-in-out infinite;
+}
+
+.invitation-gate-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(176, 98, 124, .4);
+  filter: brightness(1.03);
+}
+
+.invitation-gate-button:active {
+  transform: translateY(0) scale(.98);
+}
+
+.invitation-gate-button:focus-visible {
+  outline: 3px solid #ad607a;
+  outline-offset: 3px;
+}
+
+@keyframes gateButtonSheen {
+  0%, 58% {
+    transform: translateX(-160%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitation-gate,
+  .invitation-gate-card,
+  .invitation-gate-hearts span,
+  .invitation-gate-button::after {
+    animation: none;
+    transition: none;
+  }
+}

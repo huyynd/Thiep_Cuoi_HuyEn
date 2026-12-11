@@ -929,6 +929,77 @@ function PaperInvitationCover() {
   </section>;
 }
 
+const gateHearts = [
+  ['8%', '18%', '0s', '9s', '13px', '10px'],
+  ['22%', '74%', '-3s', '11s', '16px', '-14px'],
+  ['36%', '26%', '-6s', '10s', '11px', '12px'],
+  ['52%', '14%', '-2s', '12s', '12px', '-8px'],
+  ['68%', '82%', '-5s', '10.5s', '15px', '14px'],
+  ['84%', '28%', '-1.5s', '11.5s', '13px', '-12px'],
+  ['90%', '72%', '-4s', '9.5s', '17px', '10px'],
+  ['14%', '52%', '-7s', '12.5s', '11px', '8px'],
+];
+
+function InvitationGate({ guest, isClosing, onOpen }) {
+  const coverDate = getCoverDate(wedding.calendarDateISO || wedding.dateISO);
+  const displayDay = Number(coverDate.day) || coverDate.day;
+  const displayMonth = Number(coverDate.month) || coverDate.month;
+
+  return createPortal(
+    <div className={`invitation-gate ${isClosing ? 'is-closing' : ''}`}>
+      <div className="invitation-gate-hearts" aria-hidden="true">
+        {gateHearts.map(([left, top, delay, duration, size, drift], index) => (
+          <span
+            key={index}
+            style={{
+              '--heart-left': left,
+              '--heart-top': top,
+              '--heart-delay': delay,
+              '--heart-duration': duration,
+              '--heart-size': size,
+              '--heart-drift': drift,
+            }}
+          >
+            ♥
+          </span>
+        ))}
+      </div>
+      <div className="invitation-gate-card" role="dialog" aria-modal="true" aria-label="Mở thiệp mời đám cưới">
+        <img className="invitation-gate-floral is-top-left" src="/photos/floral-tulip-lily-corner.png" alt="" aria-hidden="true" />
+        <img className="invitation-gate-floral is-bottom-right" src="/photos/floral-tulip-lily-corner.png" alt="" aria-hidden="true" />
+
+        <div className="invitation-gate-seal" aria-hidden="true">
+          <Heart size={25} fill="currentColor" strokeWidth={1.4} />
+        </div>
+
+        <h1 className="invitation-gate-names">
+          <span>{wedding.groom}</span>
+          <em>&amp;</em>
+          <span>{wedding.bride}</span>
+        </h1>
+
+        <div className="invitation-gate-divider" aria-hidden="true">
+          <span />
+          <Heart size={12} fill="currentColor" strokeWidth={1.4} />
+          <span />
+        </div>
+
+        <p className="invitation-gate-date">{displayDay} tháng {displayMonth}, {coverDate.fullYear}</p>
+
+        <div className="invitation-gate-invite">
+          <span>Thân Mời</span>
+          {guest?.name && <strong>{guest.name}</strong>}
+        </div>
+
+        <button className="invitation-gate-button" type="button" onClick={onOpen}>
+          <span>Mở thiệp</span>
+        </button>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 export default function App() {
   const invitationSlug = getInvitationSlug();
   const [guest, setGuest] = useState(() => invitationSlug ? undefined : null);
@@ -936,8 +1007,11 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [showMusicHint, setShowMusicHint] = useState(false);
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(false);
+  const [invitationOpened, setInvitationOpened] = useState(false);
+  const [invitationClosing, setInvitationClosing] = useState(false);
   const audioRef = useRef(null);
   const stopMusicAutoplayRef = useRef(null);
+  const gateCloseTimerRef = useRef(null);
 
   useEffect(() => {
     if (!invitationSlug) {
@@ -961,14 +1035,32 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!autoScrollEnabled) return undefined;
+    if (invitationOpened) return undefined;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [invitationOpened]);
+
+  useEffect(() => () => {
+    if (gateCloseTimerRef.current) window.clearTimeout(gateCloseTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (!autoScrollEnabled || !invitationOpened) return undefined;
 
     let autoScrollTimerId = null;
     let resumeTimerId = null;
     let lastAutomaticScrollAt = 0;
     let pendingScrollPixels = 0;
+    let isPointerHeld = false;
     const autoScrollIntervalMs = 50;
-    const autoScrollSpeed = 24;
+    const autoScrollSpeed = 48;
+    const resumeDelayMs = 15_000;
 
     const isTyping = () => {
       const activeElement = document.activeElement;
@@ -999,8 +1091,7 @@ export default function App() {
         return;
       }
       // A small fixed timer is more dependable than requestAnimationFrame in
-      // mobile Chrome/Coc Coc and social-app browsers. The speed remains the
-      // same gentle 24 px/s used on desktop.
+      // mobile Chrome/Coc Coc and social-app browsers. Speed is set to 48 px/s.
       pendingScrollPixels += (autoScrollIntervalMs / 1000) * autoScrollSpeed;
       const scrollStep = Math.floor(pendingScrollPixels);
       if (scrollStep > 0) {
@@ -1022,7 +1113,7 @@ export default function App() {
       window.clearTimeout(resumeTimerId);
       // The guestbook list continues normally; only its open detail/write
       // dialog pauses automatic scrolling via canScrollAutomatically().
-      if (!autoScrollTimerId && canScrollAutomatically()) {
+      if (!isPointerHeld && !autoScrollTimerId && canScrollAutomatically()) {
         autoScrollTimerId = window.setInterval(autoScroll, autoScrollIntervalMs);
         autoScroll();
       }
@@ -1031,8 +1122,21 @@ export default function App() {
     const pauseForReading = () => {
       stopAutoScroll();
       window.clearTimeout(resumeTimerId);
-      // After a manual interaction, give the guest five seconds before continuing.
-      resumeTimerId = window.setTimeout(startAutoScroll, 5_000);
+      if (isPointerHeld) return;
+      // After a manual interaction, wait 15 seconds without activity before continuing.
+      resumeTimerId = window.setTimeout(startAutoScroll, resumeDelayMs);
+    };
+
+    const handleHoldStart = () => {
+      isPointerHeld = true;
+      stopAutoScroll();
+      window.clearTimeout(resumeTimerId);
+    };
+
+    const handleHoldEnd = () => {
+      if (!isPointerHeld) return;
+      isPointerHeld = false;
+      pauseForReading();
     };
 
     const handleScroll = () => {
@@ -1042,28 +1146,38 @@ export default function App() {
       pauseForReading();
     };
     const handleVisibilityChange = () => {
-      if (document.hidden) stopAutoScroll();
-      else pauseForReading();
+      if (document.hidden) {
+        isPointerHeld = false;
+        stopAutoScroll();
+      } else {
+        pauseForReading();
+      }
     };
 
-    const interactionEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const holdStartEvents = ['touchstart', 'pointerdown'];
+    const holdEndEvents = ['touchend', 'touchcancel', 'pointerup', 'pointercancel'];
+    const interactionEvents = ['wheel', 'touchmove', 'keydown'];
+    holdStartEvents.forEach((eventName) => window.addEventListener(eventName, handleHoldStart, { passive: true }));
+    holdEndEvents.forEach((eventName) => window.addEventListener(eventName, handleHoldEnd, { passive: true }));
     interactionEvents.forEach((eventName) => window.addEventListener(eventName, pauseForReading, { passive: true }));
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('invitation:activity', pauseForReading);
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    // Start as soon as the invitation has rendered. The five-second delay only
+    // Start as soon as the invitation has opened. The 15-second delay only
     // applies after the guest has manually interacted with the page.
     startAutoScroll();
 
     return () => {
       stopAutoScroll();
       window.clearTimeout(resumeTimerId);
+      holdStartEvents.forEach((eventName) => window.removeEventListener(eventName, handleHoldStart));
+      holdEndEvents.forEach((eventName) => window.removeEventListener(eventName, handleHoldEnd));
       interactionEvents.forEach((eventName) => window.removeEventListener(eventName, pauseForReading));
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('invitation:activity', pauseForReading);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [autoScrollEnabled]);
+  }, [autoScrollEnabled, invitationOpened]);
 
   useEffect(() => {
     if (!showMusicHint) return undefined;
@@ -1091,16 +1205,44 @@ export default function App() {
     };
     audio.addEventListener('playing', syncPlaying);
     audio.addEventListener('pause', syncPlaying);
-    const stop = startMusicAutoplay(audio, () => setShowMusicHint(true));
-    stopMusicAutoplayRef.current = stop;
 
     return () => {
-      stop();
+      stopMusicAutoplayRef.current?.();
       stopMusicAutoplayRef.current = null;
       audio.removeEventListener('playing', syncPlaying);
       audio.removeEventListener('pause', syncPlaying);
     };
   }, [guest]);
+
+  function handleOpenInvitation() {
+    if (invitationClosing || invitationOpened) return;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    const audio = audioRef.current;
+    if (audio) {
+      stopMusicAutoplayRef.current?.();
+      audio.volume = 0.35;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            setPlaying(true);
+            setShowMusicHint(false);
+          })
+          .catch(() => {
+            setPlaying(false);
+            stopMusicAutoplayRef.current = startMusicAutoplay(audio, () => setShowMusicHint(true));
+          });
+      }
+    }
+
+    setAutoScrollEnabled(true);
+    setInvitationClosing(true);
+    gateCloseTimerRef.current = window.setTimeout(() => {
+      setInvitationOpened(true);
+      setInvitationClosing(false);
+    }, 460);
+  }
 
   async function toggleMusic() {
     const audio = audioRef.current;
@@ -1133,6 +1275,7 @@ export default function App() {
   const coverDate = getCoverDate(wedding.calendarDateISO || wedding.dateISO);
 
   return <div className="invitation-sheet">
+    {!invitationOpened && <InvitationGate guest={guest || null} isClosing={invitationClosing} onOpen={handleOpenInvitation} />}
     {wedding.musicUrl && <audio ref={audioRef} playsInline loop preload="auto" src={wedding.musicUrl} />}
     {/* <PetalFall /> */}
     <section className="photo-cover" aria-label="Ảnh bìa thiệp cưới">
@@ -1219,7 +1362,7 @@ export default function App() {
         </div>
       </section>
     </main>
-    <div className="floating-controls">
+    {invitationOpened && <div className="floating-controls">
       {wedding.musicUrl && <div className="music-control-wrap">
         {showMusicHint && <div className="music-hint" role="status">Chạm vào đây nếu bạn muốn phát nhạc!</div>}
         <button className={`music-button ${playing ? 'is-playing' : ''}`} type="button" aria-label={playing ? 'Tạm dừng nhạc' : 'Phát nhạc nền'} onClick={toggleMusic}>
@@ -1238,7 +1381,7 @@ export default function App() {
       >
         <ChevronDown size={20} aria-hidden="true" />
       </button>
-    </div>
+    </div>}
     <footer>Made with <Heart size={12} fill="currentColor" /> · {wedding.groom} & {wedding.bride}</footer>
   </div>;
 }
