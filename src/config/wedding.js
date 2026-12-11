@@ -126,7 +126,7 @@ export const wedding = {
     groomSignature: '/photos/chuki/chukyhuy-transparent.png',
   },
   // Nhạc nền được phát khi khách mở thiệp; nút góc phải dưới dùng để tạm dừng/phát lại.
-  musicUrl: '/music/theuhoadetgam.mp3',
+  musicUrl: '/music/vaycuoi.mp3',
   // Ảnh xem trước khi chia sẻ link trên Zalo/Facebook, phải là URL HTTPS đầy đủ.
   // Ví dụ: 'https://ten-mien-cua-ban.vercel.app/photos/anh-bia.jpg'
   sharePhoto: '/photos/khoanhkhacmoiver2/anhnen.jpg',
