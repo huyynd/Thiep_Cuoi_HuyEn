@@ -60,23 +60,25 @@ export const wedding = {
   siteUrl: 'https://huyyenforever.vercel.app',
   // Đặt ảnh trong public/photos/ và nhập đường dẫn, ví dụ '/photos/anh-1.jpg'.
   photos: [],
+  coverPhoto: '/photos/khoanhkhacmoiver2/anhbia.jpg',
+  thanksPhoto: '/photos/khoanhkhacmoiver2/anhcamon.jpg',
   // Ảnh cho slideshow "Khoảnh khắc của chúng mình".
   momentPhotos: [
-    '/photos/khoanhkhacmoi/kk1.JPG',
-    '/photos/khoanhkhacmoi/kk2.JPG',
-    '/photos/khoanhkhacmoi/kk3.JPG',
-    '/photos/khoanhkhacmoi/kk4.JPG',
-    '/photos/khoanhkhacmoi/kk5.JPG',
-    '/photos/khoanhkhacmoi/kk6.JPG',
-    '/photos/khoanhkhacmoi/kk7.JPG',
-    '/photos/khoanhkhacmoi/kk8.JPG',
-    '/photos/khoanhkhacmoi/kk9.JPG',
-    '/photos/khoanhkhacmoi/kk10.JPG',
-    '/photos/khoanhkhacmoi/kk11.JPG',
-    '/photos/khoanhkhacmoi/kk12.JPG',
-    '/photos/khoanhkhacmoi/kk13.JPG',
-    '/photos/khoanhkhacmoi/kk14.JPG',
-    '/photos/khoanhkhacmoi/kk15.JPG',
+    '/photos/khoanhkhacmoiver2/kk1.jpg',
+    '/photos/khoanhkhacmoiver2/kk2.jpg',
+    '/photos/khoanhkhacmoiver2/kk3.jpg',
+    '/photos/khoanhkhacmoiver2/kk4.jpg',
+    '/photos/khoanhkhacmoiver2/kk5.jpg',
+    '/photos/khoanhkhacmoiver2/kk6.jpg',
+    '/photos/khoanhkhacmoiver2/kk7.jpg',
+    '/photos/khoanhkhacmoiver2/kk8.jpg',
+    '/photos/khoanhkhacmoiver2/kk9.jpg',
+    '/photos/khoanhkhacmoiver2/kk10.jpg',
+    '/photos/khoanhkhacmoiver2/kk11.jpg',
+    '/photos/khoanhkhacmoiver2/kk12.jpg',
+    '/photos/khoanhkhacmoiver2/kk13.jpg',
+    '/photos/khoanhkhacmoiver2/kk14.jpg',
+    '/photos/khoanhkhacmoiver2/kk15.jpg',
   ],
   // Hành trình tình yêu hiển thị trước phần lịch cưới.
   loveStory: [
@@ -127,5 +129,6 @@ export const wedding = {
   musicUrl: '/music/ngaydautien.mp3',
   // Ảnh xem trước khi chia sẻ link trên Zalo/Facebook, phải là URL HTTPS đầy đủ.
   // Ví dụ: 'https://ten-mien-cua-ban.vercel.app/photos/anh-bia.jpg'
-  shareImageUrl: 'https://huyyenforever.vercel.app/photos/social-preview-v2.jpg'
+  sharePhoto: '/photos/khoanhkhacmoiver2/anhnen.jpg',
+  shareImageUrl: 'https://huyyenforever.vercel.app/photos/khoanhkhacmoiver2/web/anhnen-share.jpg'
 };

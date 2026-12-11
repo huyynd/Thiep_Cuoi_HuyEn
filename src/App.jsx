@@ -1143,7 +1143,7 @@ export default function App() {
     {wedding.musicUrl && <audio ref={audioRef} playsInline loop preload="auto" src={wedding.musicUrl} />}
     {/* <PetalFall /> */}
     <section className="photo-cover" aria-label="Ảnh bìa thiệp cưới">
-      <img className="photo-cover-image" src="/photos/anhbia.JPG" alt={`Ảnh ${wedding.groom} và ${wedding.bride}`} fetchPriority="high" />
+      <img className="photo-cover-image" src={galleryImagePath(wedding.coverPhoto, 'preview')} alt={`Ảnh ${wedding.groom} và ${wedding.bride}`} fetchPriority="high" />
       <div className="photo-cover-shade" aria-hidden="true" />
       <CoverSnowfall />
       <div className="photo-cover-frame" aria-hidden="true" />
@@ -1216,7 +1216,7 @@ export default function App() {
       </section>
 
       <section className="thanks-photo" aria-label="Lời cảm ơn">
-        <img src="/photos/anhcamon.JPG" alt={`Khoảnh khắc của ${wedding.groom} và ${wedding.bride}`} loading="lazy" />
+        <img src={galleryImagePath(wedding.thanksPhoto, 'preview')} alt={`Khoảnh khắc của ${wedding.groom} và ${wedding.bride}`} loading="lazy" decoding="async" />
         <div className="thanks-photo-overlay" aria-hidden="true" />
         <div className="thanks-photo-wave thanks-photo-wave-top" aria-hidden="true" />
         <div className="thanks-photo-wave thanks-photo-wave-bottom" aria-hidden="true" />

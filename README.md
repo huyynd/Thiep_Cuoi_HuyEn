@@ -44,11 +44,11 @@ Mở `src/config/wedding.js` và chỉnh:
 
 Đặt ảnh vào `public/photos/`. Ví dụ: `photos: ['/photos/anh-1.webp', '/photos/anh-2.webp']`.
 
-Khi thêm hoặc thay ảnh trong `momentPhotos`, chạy `npm run photos:gallery` để tạo lại ba cỡ WebP. Đưa cả thư mục `web/` sinh ra bên cạnh ảnh gốc lên cùng bản deploy.
+Khi thêm hoặc thay ảnh trong `momentPhotos`, `coverPhoto` hoặc `thanksPhoto`, chạy `npm run photos:gallery` để tạo lại các bản WebP. Đưa cả thư mục `web/` sinh ra bên cạnh ảnh gốc lên cùng bản deploy.
 
 Đặt nhạc vào `public/music/`. Ví dụ: `musicUrl: '/music/nhac-nen.mp3'`. Chỉ dùng bản nhạc bạn có quyền sử dụng. Trình duyệt điện thoại thường yêu cầu khách nhấn nút mới phát được.
 
-Để hình xem trước trên Zalo/Facebook đẹp, thêm ảnh bìa ngang và cấu hình `shareImageUrl`; lưu ý các nền tảng có thể cache ảnh/tiêu đề.
+Ảnh xem trước trên Zalo/Facebook lấy từ `sharePhoto`. Chạy `npm run photos:gallery` để tạo JPEG 1200 × 630 tại đường dẫn `shareImageUrl`. Nếu đổi URL ảnh, cập nhật cả `og:image`, `og:image:secure_url` và `twitter:image` trong `index.html`. Các nền tảng có thể lưu bản xem trước cũ.
 
 ## Quản lý khách và sinh link
 
