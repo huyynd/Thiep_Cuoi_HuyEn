@@ -52,9 +52,9 @@ export const wedding = {
       address: 'Vườn Gấu, Đại Đồng, Vĩnh Tường, Vĩnh Phúc',
     },
     groomFullName: 'Nguyễn Đức Huy',
-    groomRole: 'Đại Hoàng Tử',
+    groomRole: 'Trưởng nam',
     brideFullName: 'Bùi Thị Yến',
-    brideRole: 'Trưởng Công Chúa',
+    brideRole: 'Trưởng nữ',
   },
   // URL Vercel CHÍNH THỨC sau khi triển khai (không có dấu / cuối).
   siteUrl: 'https://huyyenforever.vercel.app',

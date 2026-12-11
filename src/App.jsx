@@ -8,7 +8,7 @@ import { wedding } from './config/wedding.js';
 import { galleryImagePath } from './lib/galleryImages.js';
 import { createGuestbookEntry, getGuestbookEntries, isGuestbookConfigured } from './lib/guestbook.js';
 import { getInvitationBySlug } from './lib/invitations.js';
-import { playMusicOnScroll } from './lib/scrollMusic.js';
+import { startMusicAutoplay } from './lib/scrollMusic.js';
 
 function getInvitationSlug() {
   const match = window.location.pathname.match(/^\/moi\/([^/]+)\/?$/);
@@ -937,8 +937,7 @@ export default function App() {
   const [showMusicHint, setShowMusicHint] = useState(false);
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(false);
   const audioRef = useRef(null);
-  const musicHintShownRef = useRef(false);
-  const stopScrollMusicRef = useRef(null);
+  const stopMusicAutoplayRef = useRef(null);
 
   useEffect(() => {
     if (!invitationSlug) {
@@ -1067,12 +1066,6 @@ export default function App() {
   }, [autoScrollEnabled]);
 
   useEffect(() => {
-    if (!wedding.musicUrl || guest === undefined || guest === false || musicHintShownRef.current) return;
-    musicHintShownRef.current = true;
-    setShowMusicHint(true);
-  }, [guest]);
-
-  useEffect(() => {
     if (!showMusicHint) return undefined;
 
     const hideHint = () => setShowMusicHint(false);
@@ -1098,12 +1091,12 @@ export default function App() {
     };
     audio.addEventListener('playing', syncPlaying);
     audio.addEventListener('pause', syncPlaying);
-    const stop = playMusicOnScroll(audio, () => setShowMusicHint(true));
-    stopScrollMusicRef.current = stop;
+    const stop = startMusicAutoplay(audio, () => setShowMusicHint(true));
+    stopMusicAutoplayRef.current = stop;
 
     return () => {
       stop();
-      stopScrollMusicRef.current = null;
+      stopMusicAutoplayRef.current = null;
       audio.removeEventListener('playing', syncPlaying);
       audio.removeEventListener('pause', syncPlaying);
     };
@@ -1112,7 +1105,7 @@ export default function App() {
   async function toggleMusic() {
     const audio = audioRef.current;
     if (!audio) return;
-    stopScrollMusicRef.current?.();
+    stopMusicAutoplayRef.current?.();
     setShowMusicHint(false);
     if (audio.paused) {
       try { await audio.play(); setPlaying(true); }

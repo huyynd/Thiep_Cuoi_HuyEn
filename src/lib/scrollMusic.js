@@ -1,15 +1,12 @@
-// Try once on page scroll, then retry from a gesture that can unlock audio.
-export function playMusicOnScroll(audio, onBlocked) {
-  let lastScrollY = window.scrollY;
+// Try at once, then retry from a gesture if the browser requires one.
+export function startMusicAutoplay(audio, onBlocked) {
   let touchStart = null;
-  let attempted = false;
   let pending = false;
   let stopped = false;
   let showedHint = false;
 
   async function tryPlay() {
     if (stopped || pending) return;
-    attempted = true;
     pending = true;
     try {
       await audio.play();
@@ -22,12 +19,6 @@ export function playMusicOnScroll(audio, onBlocked) {
     } finally {
       pending = false;
     }
-  }
-
-  function onScroll() {
-    const scrollY = window.scrollY;
-    if (!attempted && scrollY > lastScrollY) tryPlay();
-    lastScrollY = scrollY;
   }
 
   function onTouchStart(event) {
@@ -51,12 +42,11 @@ export function playMusicOnScroll(audio, onBlocked) {
   }
 
   function retryOnClick(event) {
-    if (!attempted || (event.target instanceof Element && event.target.closest('.music-button'))) return;
+    if (event.defaultPrevented || (event.target instanceof Element && event.target.closest('.music-button'))) return;
     tryPlay();
   }
 
   const listeners = [
-    ['scroll', onScroll],
     ['touchstart', onTouchStart],
     ['touchend', onTouchEnd],
     ['keydown', onKeyDown],
@@ -65,9 +55,11 @@ export function playMusicOnScroll(audio, onBlocked) {
   listeners.forEach(([name, listener]) => window.addEventListener(name, listener, { passive: true }));
 
   function stop() {
+    if (stopped) return;
     stopped = true;
     listeners.forEach(([name, listener]) => window.removeEventListener(name, listener));
   }
 
+  tryPlay();
   return stop;
 }
