@@ -61,7 +61,7 @@ export const wedding = {
   // Đặt ảnh trong public/photos/ và nhập đường dẫn, ví dụ '/photos/anh-1.jpg'.
   photos: [],
   coverPhoto: '/photos/khoanhkhacmoiver2/anhbia.jpg',
-  thanksPhoto: '/photos/khoanhkhacmoiver2/anhcamon.jpg',
+  thanksPhoto: '/photos/khoanhkhacmoiver2/anhket.jpeg',
   // Ảnh cho slideshow "Khoảnh khắc của chúng mình".
   momentPhotos: [
     '/photos/khoanhkhacmoiver2/kk1.jpg',
